@@ -1,0 +1,49 @@
+--- a/querysync/java/com/google/idea/blaze/qsync/project/project_proto.kt
++++ b/querysync/java/com/google/idea/blaze/qsync/project/project_proto.kt
+@@ -8,7 +8,6 @@
+ import java.io.ObjectOutputStream
+ import java.io.OutputStream
+ import java.io.Serializable
+-import java.nio.file.Path
+ import java.time.Instant
+ import org.jetbrains.annotations.VisibleForTesting
+ 
+@@ -149,8 +148,8 @@
+     }
+   }
+ 
+-  /** Represents a Bazel external repository with a path relative to (bazel info output_base). */
+-  data class ExternalRepository(val name: String, val bazelRepositoryAbsolutePath: Path, override val fromBuild: Instant) : ArtifactSource
++  /** Represents a Bazel external repository with an absolute path stored in the project cache. */
++  data class ExternalRepository(val name: String, val bazelRepositoryAbsolutePath: String, override val fromBuild: Instant) : ArtifactSource
+ 
+   data class ExternalAndroidLibrary(
+     val name: String,
+--- a/querysync/java/com/google/idea/blaze/qsync/project/update/ProjectProtoUpdate.kt
++++ b/querysync/java/com/google/idea/blaze/qsync/project/update/ProjectProtoUpdate.kt
+@@ -248,7 +248,7 @@
+           contents[repositoryName] =
+             ProjectProto.ExternalRepository(
+               name = repositoryName,
+-              bazelRepositoryAbsolutePath = absolutePath,
++              bazelRepositoryAbsolutePath = absolutePath.toString(),
+               fromBuild = buildContext.startTime(),
+             )
+           updated = true
+--- a/querysync/java/com/google/idea/blaze/qsync/artifacts/ArtifactDirectoryUpdate.kt
++++ b/querysync/java/com/google/idea/blaze/qsync/artifacts/ArtifactDirectoryUpdate.kt
+@@ -132,11 +132,12 @@
+               }
+               is ProjectProto.ExternalRepository -> {
+                 val linkPath = root.resolve(artifactSource.name)
+-                if (!Files.isSymbolicLink(linkPath) || Files.readSymbolicLink(linkPath) != artifactSource.bazelRepositoryAbsolutePath) {
++                val targetPath = Path.of(artifactSource.bazelRepositoryAbsolutePath)
++                if (!Files.isSymbolicLink(linkPath) || Files.readSymbolicLink(linkPath) != targetPath) {
+                   if (Files.exists(linkPath)) {
+                     MoreFiles.deleteRecursively(linkPath, RecursiveDeleteOption.ALLOW_INSECURE)
+                   }
+-                  Files.createSymbolicLink(linkPath, artifactSource.bazelRepositoryAbsolutePath)
++                  Files.createSymbolicLink(linkPath, targetPath)
+                 }
+               }
+             }

@@ -1,0 +1,29 @@
+--- a/META-INF/plugin.xml
++++ b/META-INF/plugin.xml
+@@ -1,5 +1,5 @@
+ <idea-plugin>
+-  <name>Bazel for Android Studio</name>
++  <name>AOSStudio ASwB</name>
+   <id>com.google.idea.bazel.aswb</id>
+   <description>
+     <![CDATA[<a href="https://bazel.build">Bazel</a> support for Android Studio.
+@@ -13,6 +13,7 @@
+      </ul>
+     ]]>
+   </description>
+-  <!-- version generated in build -->
+-  <vendor>Google</vendor>
++  <version>262.10968.63.1</version>
++  <idea-version since-build="262.10968.63" until-build="262.10968.63.*"/>
++  <vendor>AOSStudio</vendor>
+ </idea-plugin>
+--- a/aswb/src/META-INF/aswb.xml
++++ b/aswb/src/META-INF/aswb.xml
+@@ -14,7 +14,6 @@
+   ~ limitations under the License.
+   -->
+ <idea-plugin>
+-  <vendor>Google</vendor>
+ 
+   <depends>com.intellij.modules.androidstudio</depends>
+   <depends>org.jetbrains.android</depends>

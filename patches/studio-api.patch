@@ -1,0 +1,81 @@
+--- a/plugin_api/BUILD
++++ b/plugin_api/BUILD
+@@ -1,62 +1,27 @@
+-load("@rules_java//java:defs.bzl", "java_library")
++load("@rules_java//java:defs.bzl", "java_import", "java_library")
+ load("//tools/adt/idea/aswb/build_defs:aswb_module.bzl", "aswb_module")
+ 
++java_import(
++    name = "studio",
++    jars = glob(["studio/**/*.jar"]),
++    neverlink = True,
++)
++
+ java_library(
+     name = "plugin_api",
+     visibility = ["//visibility:public"],
+     exports = [
++        ":studio",
+         ":nio_fs_neverlink_wrapper",
+         "//prebuilts/tools/common/m2:jsr305-2.0.1",
+         "//tools/adt/idea/.idea/libraries:libbinary-resources",
+         "//tools/adt/idea/.idea/libraries:studio-analytics-proto",
+         "//tools/adt/idea/.idea/libraries:studio-grpc",
+         "//tools/adt/idea/.idea/libraries:studio-proto",
+-        "//tools/adt/idea/android:intellij.android.core",
+-        "//tools/adt/idea/android-adb:intellij.android.adb",
+-        "//tools/adt/idea/android-common:intellij.android.common",
+-        "//tools/adt/idea/android-plugin:intellij.android.plugin",
+-        "//tools/adt/idea/app-inspection/inspector/api:app-inspection.inspector.api",
+-        "//tools/adt/idea/assistant",
+-        "//tools/adt/idea/deploy:intellij.android.deploy",
+-        "//tools/adt/idea/designer:intellij.android.designer",
+-        "//tools/adt/idea/execution/common:intellij.android.execution.common",
+-        "//tools/adt/idea/jps-model:intellij.android.jps.model",
+-        "//tools/adt/idea/layout-inspector:intellij.android.layout-inspector",
+-        "//tools/adt/idea/layoutlib:intellij.android.layoutlib",
+-        "//tools/adt/idea/layoutlib-loader:intellij.android.layoutlib-loader",
+-        "//tools/adt/idea/ml-api:intellij.android.ml-api",
+-        "//tools/adt/idea/nav/editor:intellij.android.nav.editor",
+-        "//tools/adt/idea/profilers-android:intellij.android.profilersAndroid",
+-        "//tools/adt/idea/project-system:intellij.android.projectSystem",
+-        "//tools/adt/idea/render-resources:intellij.android.render-resources",
+-        "//tools/adt/idea/rendering:intellij.android.rendering",
+-        "//tools/adt/idea/sdk-updates:intellij.android.sdkUpdates",
+         "//tools/analytics-library/shared:analytics-shared",
+         "//tools/analytics-library/tracker:analytics-tracker",
+-        "//tools/base/apkparser/analyzer:studio.android.sdktools.analyzer",
+-        "//tools/base/build-system/manifest-merger:studio.android.sdktools.manifest-merger",
+-        "//tools/base/deploy/deployer:studio.android.sdktools.deployer",
+-        "//tools/base/layoutlib-api:studio.android.sdktools.layoutlib-api",
+-        "//tools/base/lint:studio.android.sdktools.lint-api",
+-        "//tools/base/sdk-common:studio.android.sdktools.sdk-common",
+-        "//tools/studio/google/cloud/testing/test-recorder",
+-        "//tools/vendor/google/android-ndk",
+-        "//tools/vendor/google/android-ndk-api",
+         "@intellij//:JUnit",
+-        "@intellij//:com.intellij.cidr.base",
+-        "@intellij//:com.intellij.cidr.debugger",
+-        "@intellij//:com.intellij.cidr.lang",
+-        "@intellij//:com.intellij.cidr.lang.clangd",
+         "@intellij//:com.intellij.java",
+-        "@intellij//:intellij.c.core",
+-        "@intellij//:intellij.c.debugger",
+-        "@intellij//:intellij.cidr.clangd.core",
+-        "@intellij//:intellij.cidr.debugger.core",
+-        "@intellij//:intellij.cidr.lang.base",
+-        "@intellij//:intellij.cidr.projectModel",
+-        "@intellij//:intellij.cidr.psi.base",
+-        "@intellij//:intellij.cidr.util.execution",
+-        "@intellij//:intellij.cidr.workspaceModel",
+         "@intellij//:intellij.java",
+         "@intellij//:intellij.java.analysis.impl",
+         "@intellij//:intellij.java.compiler",
+@@ -103,6 +68,7 @@
+ aswb_module(
+     name = "plugin_api_module",
+     lib_deps = [
++        ":studio",
+         ":nio_fs_neverlink_wrapper",
+         "//prebuilts/tools/common/m2:jspecify-0.2.0",
+         "//prebuilts/tools/common/m2:jsr305-2.0.1",

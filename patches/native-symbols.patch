@@ -1,0 +1,33 @@
+https://github.com/bazelbuild/intellij/issues/295
+https://github.com/bazelbuild/intellij/issues/1797
+
+--- a/aswb/src/META-INF/ndk_contents.xml
++++ b/aswb/src/META-INF/ndk_contents.xml
+@@ -17,6 +17,7 @@
+   <depends>com.android.tools.ndk</depends>
+ 
+   <extensions defaultExtensionNs="com.google.idea.blaze">
++    <NativeSymbolFinder implementation="com.google.idea.blaze.android.run.BazelNativeSymbolFinder"/>
+     <SyncListener implementation="com.google.idea.blaze.android.cppimpl.BlazeNdkSupportEnabler"/>
+   </extensions>
+ 
+--- a/aswb/src/com/google/idea/blaze/android/run/runner/BlazeApkBuildStep.kt
++++ b/aswb/src/com/google/idea/blaze/android/run/runner/BlazeApkBuildStep.kt
+@@ -16,6 +16,7 @@
+ package com.google.idea.blaze.android.run.runner
+ 
+ import com.google.common.base.Stopwatch
++import com.google.idea.blaze.android.run.BazelNativeSymbolFinder
+ import com.google.idea.blaze.android.run.LaunchMetrics
+ import com.google.idea.blaze.android.run.NativeSymbolFinder
+ import com.google.idea.blaze.base.bazel.BazelExitCodeException
+@@ -65,7 +66,8 @@
+       // standard build needs this to ensure deploy info is generated.
+       command.addBlazeFlags("--output_groups=+android_deploy_info")
+     }
+-    if (fetchNativeSymbols) {
++    if (fetchNativeSymbols && !useMobileInstall) {
++      BazelNativeSymbolFinder.prepare(project)
+       command.addBlazeFlags(NativeSymbolFinder.getInstances().map { it.additionalBuildFlags })
+     }
+ 

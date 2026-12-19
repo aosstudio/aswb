@@ -1,0 +1,48 @@
+https://github.com/bazelbuild/intellij/issues/295
+
+--- a/aswb/src/com/google/idea/blaze/android/run/binary/BlazeAndroidBinaryRunConfigurationHandler.java
++++ b/aswb/src/com/google/idea/blaze/android/run/binary/BlazeAndroidBinaryRunConfigurationHandler.java
+@@ -23,6 +23,7 @@
+ import com.google.common.collect.ImmutableList;
+ import com.google.common.collect.ImmutableMap;
+ import com.google.errorprone.annotations.CanIgnoreReturnValue;
++import com.google.idea.blaze.android.cppimpl.debug.BlazeAutoAndroidDebuggerBase;
+ import com.google.idea.blaze.android.run.BazelApkBuildStepProvider;
+ import com.google.idea.blaze.android.run.BlazeAndroidRunConfigurationCommonState;
+ import com.google.idea.blaze.android.run.BlazeAndroidRunConfigurationHandler;
+@@ -77,6 +78,10 @@
+     this.configState =
+         new BlazeAndroidBinaryRunConfigurationState(
+             Blaze.buildSystemName(configuration.getProject()));
++    if (BlazeAutoAndroidDebuggerBase.isNativeCodeInProject(project)) {
++      configState.setLaunchMethod(AndroidBinaryLaunchMethod.NON_BLAZE);
++      configState.getCommonState().setNativeDebuggingEnabled(true);
++    }
+     configuration.putUserData(DeployableToDevice.getKEY(), true);
+   }
+ 
+--- a/aswb/src/com/google/idea/blaze/android/run/binary/BlazeAndroidBinaryRunConfigurationState.java
++++ b/aswb/src/com/google/idea/blaze/android/run/binary/BlazeAndroidBinaryRunConfigurationState.java
+@@ -244,8 +244,6 @@
+     String launchMethodAttribute = element.getAttributeValue(LAUNCH_METHOD_ATTR);
+     if (launchMethodAttribute != null) {
+       launchMethod = AndroidBinaryLaunchMethod.valueOf(launchMethodAttribute);
+-    } else {
+-      launchMethod = AndroidBinaryLaunchMethod.MOBILE_INSTALL;
+     }
+     setUseSplitApksIfPossible(
+         Boolean.parseBoolean(element.getAttributeValue(USE_SPLIT_APKS_IF_POSSIBLE)));
+--- a/aswb/src/com/google/idea/blaze/android/run/state/DebuggerSettingsState.java
++++ b/aswb/src/com/google/idea/blaze/android/run/state/DebuggerSettingsState.java
+@@ -43,7 +43,10 @@
+ 
+   @Override
+   public void readExternal(Element element) {
+-    setNativeDebuggingEnabled(Boolean.parseBoolean(element.getAttributeValue(NATIVE_DEBUG_ATTR)));
++    String enabled = element.getAttributeValue(NATIVE_DEBUG_ATTR);
++    if (enabled != null) {
++      setNativeDebuggingEnabled(Boolean.parseBoolean(enabled));
++    }
+   }
+ 
+   @Override

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+cache=$PWD/out/ci/downloads
+mkdir -p "$cache"
+
+fetch() {
+    local url=$1 sha=$2 file="$cache/${1##*/}"
+    if [[ ! -f $file ]]; then
+        curl --fail --silent --show-error --location --proto '=https' --retry 4 "$url" -o "$file.part"
+        mv "$file.part" "$file"
+    fi
+    echo "$sha  $file" | sha256sum --check --strict
+}
+
+case ${1:-} in
+    lint)
+        shellcheck ./*.sh
+        fetch https://github.com/Kotlin/ktfmt/releases/download/v0.65.1/ktfmt-0.65.1-with-dependencies.jar \
+            97caf2a7f78fe4d129e96b53d6df238d00540c2fc35cb930a86548ebfeb36da1
+        java -jar "$cache/ktfmt-0.65.1-with-dependencies.jar" --google-style --enable-editorconfig --dry-run --set-exit-if-changed src
+        ;;
+    fetch)
+        fetch https://github.com/aosstudio/studio/releases/download/latest/aosstudio-x86_64-linux-gnu.tar.zst \
+            81b8ef42520d8ad1bba9b53af85d8040ab9e3849474b2924d30ed1a19f58dd73
+        ;;
+    build|verify)
+        root=$(realpath "${2:?Expected Studio repository path}")
+        run=$root/out/runs/actions
+        app=$run/checkout/prebuilts/studio/intellij-sdk
+        if [[ $1 == build ]]; then
+            # The published IDE supplies the IntelliJ API and the verification runtime.
+            mkdir -p "$app"
+            tar --zstd -xf "$cache/aosstudio-x86_64-linux-gnu.tar.zst" --strip-components=1 -C "$app"
+            cp "$root/assets/intellij-sdk.BUILD.bazel" "$app/BUILD.bazel"
+            python3 "$run/checkout/tools/adt/idea/studio/mkspec.py" --path "$app" --out "$app/spec.bzl"
+            ./build.sh "$run" "$app"
+        else
+            test_run=$(mktemp -d "$run/verify.XXXXXXXX")
+            ln -s "$run"/{checkout,dependencies} "$test_run/"
+            unzip -q out/aswb.zip -d "$test_run/plugins"
+            bwrap --unshare-net --die-with-parent --ro-bind / / --proc /proc --dev /dev \
+                --bind "$test_run" "$test_run" --bind "$run/tmp" /tmp \
+                --setenv JAVA_TOOL_OPTIONS "-Didea.plugins.path=$test_run/plugins" \
+                bash "$root/scripts/verify.sh" "$app" "$test_run"
+            grep -q 'Loaded custom plugins:.*AOSStudio ASwB (' "$test_run"/gui.*/log/idea.log
+        fi
+        ;;
+    *)
+        echo "Usage: $0 {lint|fetch|build|verify} [studio-repository]" >&2
+        exit 2
+        ;;
+esac

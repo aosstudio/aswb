@@ -1,0 +1,45 @@
+--- a/aswb/src/com/google/idea/blaze/android/run/BazelNativeDebuggerAppContextProvider.kt
++++ b/aswb/src/com/google/idea/blaze/android/run/BazelNativeDebuggerAppContextProvider.kt
+@@ -37,20 +37,20 @@
+   override fun getNativeDebuggerAppContext(applicationProjectContext: ApplicationProjectContext): NativeDebuggerAppContext? {
+     val context = applicationProjectContext as? BazelApplicationProjectContext ?: return null
+     return object : NativeDebuggerAppContext {
+-      override fun getProject(): Project = context.project
++      override val project: Project get() = context.project
+ 
+-      override fun getApplicationId(): String = context.applicationId
++      override val applicationId: String get() = context.applicationId
+ 
+       override fun getSymDirs(abis: List<Abi>): Collection<SymbolDir> = context.symbolDirs
+ 
+-      override fun getSourceMap(): Map<String, String> {
++      override val sourceMap: Map<String, String> get() {
+         val workingDirPath = WorkspaceRoot.fromProject(context.project).directory().path
+         return mapOf("/proc/self/cwd" to workingDirPath)
+       }
+ 
+       override fun getExplicitModuleSymbolMap(abi: Abi): Map<File, File> = emptyMap()
+ 
+-      override fun getModulesToVerify(): Collection<Module> = emptyList()
++      override val modulesToVerify: Collection<Module> get() = emptyList()
+     }
+   }
+ }
+--- a/aswb/src/com/google/idea/blaze/android/cppimpl/debug/BlazeAutoAndroidDebuggerBase.java
++++ b/aswb/src/com/google/idea/blaze/android/cppimpl/debug/BlazeAutoAndroidDebuggerBase.java
+@@ -50,6 +50,7 @@
+         && blazeProjectData.getWorkspaceLanguageSettings().isLanguageActive(LanguageClass.C);
+   }
+ 
++  /* CIDR selects the debugger from the deployed application context for both launch and attach.
+   @Override
+   public XDebugProcessStarter getDebugProcessStarterForExistingProcess(
+       Project project,
+@@ -75,6 +76,7 @@
+     }
+     return useNativeDebugger ? hybridDebugger : javaDebugger;
+   }
++  */
+ 
+   @Override
+   public String getId() {
