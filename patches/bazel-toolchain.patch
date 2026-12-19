@@ -1,0 +1,27 @@
+--- a/aspect/build_dependencies_cc_deps.bzl
++++ b/aspect/build_dependencies_cc_deps.bzl
+@@ -9,10 +9,10 @@
+     _CC_INFO = "CC_INFO",
+ )
+ 
++_CC_TOOLCHAIN = "@bazel_tools//tools/cpp:toolchain_type"
++
+ def _get_cc_toolchain_target(rule):
+-    if hasattr(rule.attr, "_cc_toolchain"):
+-        return getattr(rule.attr, "_cc_toolchain")
+-    return None
++    return rule.toolchains[_CC_TOOLCHAIN] if _CC_TOOLCHAIN in rule.toolchains else None
+ 
+ def _get_cc_toolchain_info(target, ctx):
+     if _CC_COMMON.CcToolchainInfo not in target:
+@@ -88,8 +88,8 @@
+     return None
+ 
+ IDE_CC = struct(
+-    follow_attributes = ["_cc_toolchain", "library", "cc_library"],
+-    toolchains_aspects = [],
++    follow_attributes = ["library", "cc_library"],
++    toolchains_aspects = [_CC_TOOLCHAIN],
+     toolchain_target = _get_cc_toolchain_target,
+     compilation_context = _get_cc_compilation_context,
+     cc_toolchain_info = _get_cc_toolchain_info,

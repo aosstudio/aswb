@@ -1,0 +1,7 @@
+AOSStudio ASwB
+Based on Android Studio with Bazel (ASwB)
+Copyright The Bazel Authors and The Android Open Source Project
+https://android.googlesource.com/platform/tools/adt/idea/+/20c7e9335f817f368be3e519d29805ffe00e6dcc/aswb/
+
+AOSStudio modified plugin packaging, IDE integration, query sync, Bazel C++
+toolchain discovery, native symbol collection and debugger expression editing.
