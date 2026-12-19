@@ -22,9 +22,7 @@ case ${1:-} in
         ;;
     fetch)
         fetch https://github.com/aosstudio/studio/releases/download/latest/aosstudio-x86_64-linux-gnu.tar.zst \
-            4ff5332e657bfadf04f1b85955d7da1fcd50983e4960edba51f731db5c013b3d
-        fetch https://github.com/aosstudio/cidr/releases/download/latest/android-ndk.jar \
-            c153ed4190ed8cbcbb3539b6a94dbcd2293b1885783f94924c528ddab7c3601e
+            81b8ef42520d8ad1bba9b53af85d8040ab9e3849474b2924d30ed1a19f58dd73
         ;;
     build|verify)
         root=$(realpath "${2:?Expected Studio repository path}")
@@ -34,7 +32,6 @@ case ${1:-} in
             # The published IDE supplies the IntelliJ API and the verification runtime.
             mkdir -p "$app"
             tar --zstd -xf "$cache/aosstudio-x86_64-linux-gnu.tar.zst" --strip-components=1 -C "$app"
-            install -Dm644 "$cache/android-ndk.jar" "$app/plugins/android-ndk/lib/android-ndk.jar"
             cp "$root/assets/intellij-sdk.BUILD.bazel" "$app/BUILD.bazel"
             python3 "$run/checkout/tools/adt/idea/studio/mkspec.py" --path "$app" --out "$app/spec.bzl"
             ./build.sh "$run" "$app"

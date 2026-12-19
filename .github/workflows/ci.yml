@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: aosstudio/studio
-          ref: 9d11b724d4cde0337b5243e7a3b3e36ab87b499f
+          ref: c329eb4e8e3266dc14777618e40bf491bfe96b08
           persist-credentials: false
           submodules: true
 
@@ -40,7 +40,7 @@ jobs:
           path: out/inputs
           key: studio-${{ hashFiles('locks/inputs.sha256') }}
 
-      - name: Fetch verified Studio, CIDR and Bazel inputs
+      - name: Fetch verified Studio and Bazel inputs
         run: |
           ./aswb/ci.sh fetch
           make fetch PYTHON=python

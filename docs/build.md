@@ -36,4 +36,4 @@ bash ci/run-debian.sh bash -ec '
 bash ci/run-debian.sh ./aswb/ci.sh verify /workspace/studio
 ```
 
-The build uses the published Linux IDE as its IntelliJ SDK and a separately pinned CIDR JAR. Verification installs the ZIP in an isolated plugin directory and checks the startup log after the welcome window appears.
+The build uses the published Linux IDE as its IntelliJ SDK, including the bundled CIDR plugin. Verification installs the ZIP in an isolated plugin directory and checks the startup log for both CIDR and ASwB after the welcome window appears.
