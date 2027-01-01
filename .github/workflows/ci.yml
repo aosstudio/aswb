@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: aosstudio/studio
-          ref: c329eb4e8e3266dc14777618e40bf491bfe96b08
+          ref: bf80ec8f7b78c02143594793d9f10c1a7b07440e # v2026.2.2-1
           persist-credentials: false
           submodules: true
 

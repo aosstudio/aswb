@@ -6,11 +6,12 @@ mkdir -p "$cache"
 
 fetch() {
     local url=$1 sha=$2 file="$cache/${1##*/}"
-    if [[ ! -f $file ]]; then
-        curl --fail --silent --show-error --location --proto '=https' --retry 4 "$url" -o "$file.part"
-        mv "$file.part" "$file"
+    if [[ -f $file ]] && echo "$sha  $file" | sha256sum --check --strict --status; then
+        return
     fi
-    echo "$sha  $file" | sha256sum --check --strict
+    curl --disable --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 4 "$url" -o "$file.part"
+    echo "$sha  $file.part" | sha256sum --check --strict
+    mv "$file.part" "$file"
 }
 
 case ${1:-} in
@@ -21,8 +22,8 @@ case ${1:-} in
         java -jar "$cache/ktfmt-0.65.1-with-dependencies.jar" --google-style --enable-editorconfig --dry-run --set-exit-if-changed src
         ;;
     fetch)
-        fetch https://github.com/aosstudio/studio/releases/download/latest/aosstudio-x86_64-linux-gnu.tar.zst \
-            81b8ef42520d8ad1bba9b53af85d8040ab9e3849474b2924d30ed1a19f58dd73
+        fetch https://github.com/aosstudio/studio/releases/download/v2026.2.2-1/aosstudio-x86_64-linux-gnu.tar.zst \
+            e744a0b7448e30fccd067899c9dddaa3516710373c0c72a5eaf5154e7d112de3
         ;;
     build|verify)
         root=$(realpath "${2:?Expected Studio repository path}")
@@ -37,11 +38,12 @@ case ${1:-} in
             ./build.sh "$run" "$app"
         else
             test_run=$(mktemp -d "$run/verify.XXXXXXXX")
-            ln -s "$run"/{checkout,dependencies} "$test_run/"
             unzip -q out/aswb.zip -d "$test_run/plugins"
             bwrap --unshare-net --die-with-parent --ro-bind / / --proc /proc --dev /dev \
                 --bind "$test_run" "$test_run" --bind "$run/tmp" /tmp \
-                --setenv JAVA_TOOL_OPTIONS "-Didea.plugins.path=$test_run/plugins" \
+                --ro-bind "$run/checkout" "$test_run/checkout" \
+                --ro-bind "$run/dependencies" "$test_run/dependencies" \
+                --setenv JAVA_TOOL_OPTIONS "-Dplugin.path=$test_run/plugins/aswb" \
                 bash "$root/scripts/verify.sh" "$app" "$test_run"
             grep -q 'Loaded custom plugins:.*AOSStudio ASwB (' "$test_run"/gui.*/log/idea.log
         fi

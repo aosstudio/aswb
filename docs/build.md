@@ -23,7 +23,7 @@ Install the ZIP in an isolated AOSStudio profile. Use a writable Bazel 9 workspa
 
 ## Reproduce CI
 
-CI uses the Studio revision pinned in the workflow. The Studio source checkout is the parent directory and the ASwB checkout is its `aswb` subdirectory. Initialize Studio's `build-common` submodule first. Run these commands from a clean Studio checkout on Linux x86-64 with Docker, Python 3.14, a JDK, ShellCheck and curl.
+Use the Studio source revision pinned in the workflow for the offline build environment. Initialize its `build-common` and `sdk` submodules and check out ASwB in the `aswb` subdirectory. Run these commands from the Studio checkout on Linux x86-64 with Docker, Python 3.14, a JDK, ShellCheck and curl.
 
 ```sh
 ./aswb/ci.sh lint
@@ -36,4 +36,4 @@ bash ci/run-debian.sh bash -ec '
 bash ci/run-debian.sh ./aswb/ci.sh verify /workspace/studio
 ```
 
-The build uses the published Linux IDE as its IntelliJ SDK, including the bundled CIDR plugin. Verification installs the ZIP in an isolated plugin directory and checks the startup log for both CIDR and ASwB after the welcome window appears.
+The build environment and the Linux x86-64 glibc IDE used as the IntelliJ SDK both come from [AOSStudio v2026.2.2-1](https://github.com/aosstudio/studio/releases/tag/v2026.2.2-1). The fetch step checks the archive against the SHA-256 pinned in `ci.sh` before replacing a stale cached copy. Verification loads ASwB in an isolated profile and checks SDK isolation, the welcome window and the startup log for both bundled CIDR and ASwB.
